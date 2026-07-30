@@ -8,6 +8,7 @@ using Fcg.Notification.Application.UseCase.DeliveryFailedEmail;
 using Fcg.Notification.Application.UseCase.RejectPaymentEmail;
 using Fcg.Notification.Application.UseCase.WelcomeEmail;
 using Fcg.Notification.Infrastructure.Caching;
+using Fcg.Notification.Infrastructure.Extensions;
 using Fcg.Notification.Infrastructure.Idempotency;
 using Fcg.Notification.Infrastructure.MessageBroker;
 using Fcg.Notification.Infrastructure.Services;
@@ -29,6 +30,8 @@ namespace Fcg.Notification.API.Extensions
                 .MassTransitExtension()
                 .RedisExtension()
                 .DependecyInjectionExtension();
+
+            builder.Services.AddInfrastructure(builder.Configuration);
             return builder;
         }
         private static WebApplicationBuilder HealthCheckExtension(this WebApplicationBuilder builder)
