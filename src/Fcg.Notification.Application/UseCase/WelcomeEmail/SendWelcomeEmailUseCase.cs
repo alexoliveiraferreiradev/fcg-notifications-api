@@ -1,5 +1,6 @@
 ﻿using Fcg.Notification.Application.Common.Interfaces;
 using Fcg.Notification.Application.Ports;
+using Fcg.Notification.Domain.Entities;
 using Fcg.Notification.Domain.Enum;
 using Fcg.Notification.Domain.ValueObject;
 using Microsoft.Extensions.Caching.Distributed;
@@ -40,7 +41,7 @@ namespace Fcg.Notification.Application.UseCase.WelcomeEmail
 
                 _logger.LogInformation("[NotificationsAPI] Perfil do usuário {UserId} cacheado com sucesso.", command.UserId);
 
-                var notification = new Domain.Entities.Notification(emailRecipient, NotificationType.Welcome);
+                var notification = new NotificationMessage(emailRecipient, NotificationType.Welcome);
                 if (emailRecipient.Address != "admin@fiapcloudgames.com.br")
                 {
 

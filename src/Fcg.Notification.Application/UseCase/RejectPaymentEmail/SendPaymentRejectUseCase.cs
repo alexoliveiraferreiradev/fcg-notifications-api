@@ -31,7 +31,7 @@ namespace Fcg.Notification.Application.UseCase.RejectPaymentEmail
                 var emailRecipient = EmailAddress.Create(userProfile.Email);
 
 
-                var notification = new Domain.Entities.Notification(emailRecipient, NotificationType.OrderConfirmation);
+                var notification = new Domain.Entities.NotificationMessage(emailRecipient, NotificationType.OrderConfirmation);
 
                 var (subject, body) = notification.GeneratePaymentRejectionContent(command.OrderId, userProfile.UserName, command.Reason);
 

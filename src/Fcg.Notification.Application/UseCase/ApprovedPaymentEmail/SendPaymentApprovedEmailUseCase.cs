@@ -1,5 +1,6 @@
 using Fcg.Notification.Application.Common.Interfaces;
 using Fcg.Notification.Application.Ports;
+using Fcg.Notification.Domain.Entities;
 using Fcg.Notification.Domain.Enum;
 using Fcg.Notification.Domain.ValueObject;
 
@@ -31,7 +32,7 @@ namespace Fcg.Notification.Application.UseCase.ApprovedPaymentEmail
                 var emailRecipient = EmailAddress.Create(userProfile.Email);
 
 
-                var notification = new Domain.Entities.Notification(emailRecipient, NotificationType.OrderConfirmation);
+                var notification = new NotificationMessage(emailRecipient, NotificationType.OrderConfirmation);
 
                 var (subject, body) = notification.GenerateOrderConfirmationContent(command.OrderId, userProfile.UserName, command.CreatedAt);
 
