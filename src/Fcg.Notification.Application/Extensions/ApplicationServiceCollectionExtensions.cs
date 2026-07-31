@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Fcg.Notification.Application.Extensions
 {
-    internal static class ApplicationServiceCollectionExtensions
+    public static class ApplicationServiceCollectionExtensions
     {
         public static IServiceCollection AddAplicationServices(this IServiceCollection services)
         {
