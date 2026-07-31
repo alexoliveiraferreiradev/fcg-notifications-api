@@ -13,7 +13,6 @@ namespace Fcg.Notification.Domain.Entities
         public DateTime CreatedAt { get; private set; }
         public NotificationStatus Status { get; private set; }
         public DateTime? SendAt { get; private set; }
-        public string? FailureReason { get; private set; }
 
         public NotificationMessage(EmailAddress recipient, NotificationType type)
         {
@@ -34,14 +33,7 @@ namespace Fcg.Notification.Domain.Entities
             Status = NotificationStatus.Sent;
         }
 
-        public void MarkAsFailed(string reason)
-        {
-            AssertionConcern.AssertArgumentEmpty(reason, "Motivo da falha é obrigatório.");
-            AssertionConcern.AssertArgumentNotNull(reason, "Motivo da falha é obrigatório.");
-
-            FailureReason = reason;
-            Status = NotificationStatus.Failed;
-        }
+       
 
         public (string Subject, string Body) GenerateWelcomeContent(string userName)
         {

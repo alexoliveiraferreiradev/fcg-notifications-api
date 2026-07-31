@@ -22,7 +22,6 @@ namespace Fcg.Notification.Domain.Tests.Entities
             notification.Type.Should().Be(NotificationType.Welcome);            
             notification.CreatedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(1));
             notification.SendAt.Should().BeNull();
-            notification.FailureReason.Should().BeNull();
         }
 
         
