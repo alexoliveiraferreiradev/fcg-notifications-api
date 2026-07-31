@@ -5,7 +5,7 @@ using MediatR;
 
 namespace Fcg.Notification.Application.Features.Commands
 {
-    internal class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand>
+    public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand>
     {
         private readonly IUserSnapshotRepository _userSnapshotRepository;
         private readonly IUnitOfWork _unitOfWork;
@@ -18,7 +18,7 @@ namespace Fcg.Notification.Application.Features.Commands
 
         public async Task Handle(RegisterUserCommand request, CancellationToken cancellationToken)
         {
-            var userSnapshot = UserSnapShot.Register(request.UserId, request.UserName,
+            var userSnapshot = new UserSnapShot(request.UserId, request.UserName,
                 request.Email, request.occurredAt);
             _userSnapshotRepository.Add(userSnapshot);
             await _unitOfWork.CommitAsync();

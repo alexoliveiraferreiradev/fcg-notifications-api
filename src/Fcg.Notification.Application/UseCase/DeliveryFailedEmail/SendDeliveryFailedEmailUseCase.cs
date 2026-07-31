@@ -1,4 +1,6 @@
-﻿using Fcg.Notification.Application.Common.Interfaces;
+﻿using Fcg.Core.Abstractions.Common.Exceptions;
+using Fcg.Core.Abstractions.Resources;
+using Fcg.Notification.Application.Common.Interfaces;
 using Fcg.Notification.Application.Ports;
 using Fcg.Notification.Domain.Entities;
 using Fcg.Notification.Domain.Enum;
@@ -10,14 +12,14 @@ namespace Fcg.Notification.Application.UseCase.DeliveryFailedEmail
     {
         private readonly IEmailService _emailService;
         private readonly IIdempotencyService _idempotencyService;
-        private readonly IUserProfileIntegrationService _userProfileIntegrationService;
+        private readonly IUserSnapshotRepository _userSnapshotRepository;
 
-        public SendDeliveryFailedEmailUseCase(IEmailService emailService, IIdempotencyService idempotencyService, 
-            IUserProfileIntegrationService userProfileIntegrationService)
+        public SendDeliveryFailedEmailUseCase(IEmailService emailService, IIdempotencyService idempotencyService,
+            IUserSnapshotRepository userSnapshotRepository)
         {
             _emailService = emailService;
-            _idempotencyService = idempotencyService;
-            _userProfileIntegrationService = userProfileIntegrationService;
+            _idempotencyService = idempotencyService;            
+            _userSnapshotRepository = userSnapshotRepository;
         }
 
         public async Task ExecuteAsync(SendDeliveryFailedEmailCommand command, CancellationToken cancellationToken)
@@ -27,14 +29,14 @@ namespace Fcg.Notification.Application.UseCase.DeliveryFailedEmail
 
             try
             {
-                var userProfile = await _userProfileIntegrationService.GetUserProfileAsync(command.EventId,cancellationToken);
-
+                var userProfile = await _userSnapshotRepository.GetByUserIdAsync(command.UserId, cancellationToken);
+                if (userProfile == null)  throw new DomainException(DomainMessages.UserNotFound);
+                
                 var emailRecipient = EmailAddress.Create(userProfile.Email);
-
 
                 var notification = new NotificationMessage(emailRecipient, NotificationType.OrderConfirmation);
 
-                var (subject, body) = notification.GenerateDeliveryFailedContent(command.OrderId, userProfile.UserName);
+                var (subject, body) = notification.GenerateDeliveryFailedContent(command.OrderId, userProfile.Name);
 
                 await _emailService.SendEmailAsync(notification.Recipient, subject, body, cancellationToken);
 

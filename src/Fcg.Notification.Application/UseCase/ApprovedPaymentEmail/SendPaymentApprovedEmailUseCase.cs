@@ -1,8 +1,13 @@
+using Fcg.Core.Abstractions.Common.Exceptions;
+using Fcg.Core.Abstractions.Interfaces;
+using Fcg.Core.Abstractions.Resources;
 using Fcg.Notification.Application.Common.Interfaces;
 using Fcg.Notification.Application.Ports;
 using Fcg.Notification.Domain.Entities;
 using Fcg.Notification.Domain.Enum;
+using Fcg.Notification.Domain.Repositories;
 using Fcg.Notification.Domain.ValueObject;
+using Microsoft.Extensions.Logging;
 
 namespace Fcg.Notification.Application.UseCase.ApprovedPaymentEmail
 {
@@ -10,13 +15,20 @@ namespace Fcg.Notification.Application.UseCase.ApprovedPaymentEmail
     {
         private readonly IEmailService _emailService;
         private readonly IIdempotencyService _idempotencyService;
-        private readonly IUserProfileIntegrationService _userProfileIntegrationService;
+        private readonly IUserSnapshotRepository _userSnapshotRepository;
+        private readonly ILogger<SendPaymentApprovedEmailUseCase> _logger;
+        private readonly INotificationRepository _notificationRepository;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public SendPaymentApprovedEmailUseCase(IEmailService emailService, IIdempotencyService idempotencyService, IUserProfileIntegrationService userProfileIntegrationService)
+        public SendPaymentApprovedEmailUseCase(IEmailService emailService, IIdempotencyService idempotencyService,
+             IUserSnapshotRepository userSnapshotRepository, ILogger<SendPaymentApprovedEmailUseCase> logger, INotificationRepository notificationRepository, IUnitOfWork unitOfWork)
         {
             _emailService = emailService;
             _idempotencyService = idempotencyService;
-            _userProfileIntegrationService = userProfileIntegrationService;
+            _userSnapshotRepository = userSnapshotRepository;
+            _logger = logger;
+            _notificationRepository = notificationRepository;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task ExecuteAsync(SendPaymentApprovedEmailCommand command, CancellationToken cancellationToken)
@@ -26,18 +38,27 @@ namespace Fcg.Notification.Application.UseCase.ApprovedPaymentEmail
 
             try
             {
-
-                var userProfile = await _userProfileIntegrationService.GetUserProfileAsync(command.UsuarioId,cancellationToken);    
-
+                var userProfile = await _userSnapshotRepository.GetByUserIdAsync(command.UsuarioId, cancellationToken);
+                
+                if(userProfile is null)
+                {
+                    _logger.LogWarning("[NotificationAPI] não foi encontrado para {UserId} ao processar pagamento aprovado do pedido {OrderId}", command.UsuarioId, command.OrderId);
+                        throw new IntegrationEventProcessingException($"Usuário não encontrado {command.UsuarioId}.");
+                }
+                
                 var emailRecipient = EmailAddress.Create(userProfile.Email);
 
-
                 var notification = new NotificationMessage(emailRecipient, NotificationType.OrderConfirmation);
+                
+                _notificationRepository.Add(notification);  
 
-                var (subject, body) = notification.GenerateOrderConfirmationContent(command.OrderId, userProfile.UserName, command.CreatedAt);
+                var (subject, body) = notification.GenerateOrderConfirmationContent(command.OrderId, userProfile.Name, command.CreatedAt);
 
                 await _emailService.SendEmailAsync(notification.Recipient, subject, body, cancellationToken);
 
+                notification.MarkAsSent();
+
+                await _unitOfWork.CommitAsync();
             }
             catch
             {

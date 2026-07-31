@@ -1,9 +1,12 @@
+using Fcg.Core.Abstractions.Interfaces;
 using Fcg.Notification.Application.Common.Interfaces;
-using Fcg.Notification.Application.Models;
 using Fcg.Notification.Application.Ports;
+using Fcg.Notification.Application.ReadModels;
 using Fcg.Notification.Application.UseCase.ApprovedPaymentEmail;
+using Fcg.Notification.Domain.Repositories;
 using Fcg.Notification.Domain.ValueObject;
 using FluentAssertions;
+using Microsoft.Extensions.Logging;
 using Moq;
 
 namespace Fcg.Notification.Application.Tests.UseCase.ApprovedPaymentEmail
@@ -12,19 +15,28 @@ namespace Fcg.Notification.Application.Tests.UseCase.ApprovedPaymentEmail
     {
         private readonly Mock<IEmailService> _emailServiceMock;
         private readonly Mock<IIdempotencyService> _idempotencyServiceMock;
-        private readonly Mock<IUserProfileIntegrationService> _userProfileIntegrationServiceMock;
+        private readonly Mock<IUserSnapshotRepository> _userSnaphotMock;
         private readonly SendPaymentApprovedEmailUseCase _useCase;
+        private readonly Mock<ILogger<SendPaymentApprovedEmailUseCase>> _logger;
+        private readonly Mock<INotificationRepository> _notificationRepositoryMock;
+        private readonly Mock<IUnitOfWork> _unitOfWorkMock;
         private EmailAddress ObtemEmailValido() =>  EmailAddress.Create("alex@email.com");
         public SendPaymentApprovedEmailUseCaseTests()
         {
             _emailServiceMock = new Mock<IEmailService>();
             _idempotencyServiceMock = new Mock<IIdempotencyService>();
-            _userProfileIntegrationServiceMock = new Mock<IUserProfileIntegrationService>();
+            _userSnaphotMock = new Mock<IUserSnapshotRepository>();
+            _logger = new Mock<ILogger<SendPaymentApprovedEmailUseCase>>();
+            _notificationRepositoryMock = new Mock<INotificationRepository>();
+            _unitOfWorkMock = new Mock<IUnitOfWork>();  
 
             _useCase = new SendPaymentApprovedEmailUseCase(
                 _emailServiceMock.Object,
                 _idempotencyServiceMock.Object,
-                _userProfileIntegrationServiceMock.Object
+                _userSnaphotMock.Object,
+                _logger.Object,
+                _notificationRepositoryMock.Object,
+                _unitOfWorkMock.Object
             );
         }
 
@@ -52,9 +64,9 @@ namespace Fcg.Notification.Application.Tests.UseCase.ApprovedPaymentEmail
             _idempotencyServiceMock.Setup(s => s.TryProcessAsync(command.EventId)).ReturnsAsync(true);
             var emailValido = ObtemEmailValido().Address;
             
-            var userProfile = new UserProfileCacheModel(command.UsuarioId, "Alex", emailValido);
-            _userProfileIntegrationServiceMock
-                .Setup(s => s.GetUserProfileAsync(command.UsuarioId, It.IsAny<CancellationToken>()))
+            var userProfile = new UserSnapShot(command.UsuarioId, "Alex", emailValido);
+            _userSnaphotMock
+                .Setup(s => s.GetByUserIdAsync(command.UsuarioId, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(userProfile);
 
             // Act
@@ -69,7 +81,7 @@ namespace Fcg.Notification.Application.Tests.UseCase.ApprovedPaymentEmail
                 
             _idempotencyServiceMock.Verify(s => s.TryProcessAsync(command.EventId), Times.Once);
             _idempotencyServiceMock.Verify(s => s.ReleaseAsync(command.EventId), Times.Never);
-            _userProfileIntegrationServiceMock.Verify(s => s.GetUserProfileAsync(command.UsuarioId, It.IsAny<CancellationToken>()), Times.Once);
+            _userSnaphotMock.Verify(s => s.GetByUserIdAsync(command.UsuarioId, It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -80,9 +92,9 @@ namespace Fcg.Notification.Application.Tests.UseCase.ApprovedPaymentEmail
             _idempotencyServiceMock.Setup(s => s.TryProcessAsync(command.EventId)).ReturnsAsync(true);
             var emailValido = ObtemEmailValido().Address;
 
-            var userProfile = new UserProfileCacheModel(command.UsuarioId, "Alex", emailValido);
-            _userProfileIntegrationServiceMock
-                .Setup(s => s.GetUserProfileAsync(command.UsuarioId, It.IsAny<CancellationToken>()))
+            var userProfile = new UserSnapShot(command.UsuarioId, "Alex", emailValido);
+            _userSnaphotMock
+                .Setup(s => s.GetByUserIdAsync(command.UsuarioId, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(userProfile);
             
             _emailServiceMock.Setup(e => e.SendEmailAsync(It.IsAny<EmailAddress>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
@@ -95,7 +107,7 @@ namespace Fcg.Notification.Application.Tests.UseCase.ApprovedPaymentEmail
             await act.Should().ThrowAsync<Exception>().WithMessage("SMTP Timeout");
             _idempotencyServiceMock.Verify(s => s.TryProcessAsync(command.EventId), Times.Once);
             _idempotencyServiceMock.Verify(s => s.ReleaseAsync(command.EventId), Times.Once);
-            _userProfileIntegrationServiceMock.Verify(s => s.GetUserProfileAsync(command.UsuarioId, It.IsAny<CancellationToken>()), Times.Once);
+            _userSnaphotMock.Verify(s => s.GetByUserIdAsync(command.UsuarioId, It.IsAny<CancellationToken>()), Times.Once);
         }
     }
 }

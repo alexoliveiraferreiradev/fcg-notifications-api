@@ -9,14 +9,25 @@ namespace Fcg.Notification.Application.ReadModels
         public string Email { get; private set; } = string.Empty;
         public DateTime LastSyncedAt { get; private set; }
 
-        public static UserSnapShot Register(Guid userId, string name, string email, DateTime occurredAt)
-            => new() { UserId = userId,Name = name, Email = email, LastSyncedAt = occurredAt };
+        public UserSnapShot(Guid userId, string name, string email, DateTime occurredAt)
+        {
+            UserId = userId;
+            Name = name;
+            Email = email;
+            LastSyncedAt = occurredAt;
+        }
 
+        public UserSnapShot(Guid userId, string userName, string userEmail)
+        {
+            UserId = userId;
+            Name = userName;
+            Email = userEmail;
+        }
         public void ApplyChanges(string newName, DateTime occurredAt)
         {
             if (occurredAt < LastSyncedAt) return;
             Name = newName;
-            LastSyncedAt = occurredAt;  
+            LastSyncedAt = occurredAt;
         }
 
     }
