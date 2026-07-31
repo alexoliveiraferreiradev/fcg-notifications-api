@@ -1,36 +1,25 @@
-﻿using Fcg.Notification.Infrastructure.Caching;
+﻿using Serilog;
 
 namespace Fcg.Notification.API.Extensions
 {
     public static class ObservabilityExtensions
-    {
-        public static IServiceCollection AddHealtchCheckExtension(this IServiceCollection services,IConfiguration configuration)
+    {   
+        public static WebApplicationBuilder AddObservabilityExtension(this WebApplicationBuilder builder)
         {
-            var redisConfig = configuration.GetSection(RedisSettings.RedisSectionName).Get<RedisSettings>();
-            ArgumentNullException.ThrowIfNull(redisConfig, nameof(RedisSettings));
-
-            var connectionString = $"{redisConfig.Host}:{redisConfig.Port},password={redisConfig.Password}";
-
-            services.AddHealthChecks()
-               .AddRedis(
-                   connectionString,
-                   name: "redis-healthcheck",
-                   tags: new[] { "ready" });
-
-            return services;
+            builder.AddSerilogExtension();
+            return builder;
         }
+        private static WebApplicationBuilder AddSerilogExtension(this WebApplicationBuilder builder)
+        {
+            builder.Host.UseSerilog((context, configuration) =>
+            {
+                configuration.ReadFrom.Configuration(context.Configuration);
+                configuration.MinimumLevel.Information();
+                configuration.Filter.ByExcluding(logEvent => logEvent.Exception is HttpRequestException &&
+                logEvent.Exception.Message.Contains("Nenhuma conexão pôde ser feita"));
+            });
 
-        //private static IServiceCollection AddSerilogExtension(this IServiceCollection services,IConfiguration configuration)
-        //{
-        //    configuration.Host.UseSerilog((context, configuration) =>
-        //    {
-        //        configuration.ReadFrom.Configuration(context.Configuration);
-        //        configuration.MinimumLevel.Information();
-        //        configuration.Filter.ByExcluding(logEvent => logEvent.Exception is HttpRequestException &&
-        //        logEvent.Exception.Message.Contains("Nenhuma conexão pôde ser feita"));
-        //    });
-
-        //    return services;
-        //}
+            return builder;
+        }
     }
 }
