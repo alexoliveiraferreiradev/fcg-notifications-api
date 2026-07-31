@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Fcg.Notification.Infrastructure.Extensions
 {
-    internal static class HealthCheckExtension
+    internal static class ObservabilityExtension
     {
         public static IServiceCollection AddHealthCheckExtension(this IServiceCollection services,IConfiguration configuration)
         {
