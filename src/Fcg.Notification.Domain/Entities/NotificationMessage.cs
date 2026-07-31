@@ -1,4 +1,5 @@
 ﻿using Fcg.Core.Abstractions.Common;
+using Fcg.Core.Abstractions.Common.Exceptions;
 using Fcg.Core.Abstractions.Resources;
 using Fcg.Notification.Domain.Enum;
 using Fcg.Notification.Domain.ValueObject;
@@ -10,6 +11,7 @@ namespace Fcg.Notification.Domain.Entities
         public EmailAddress Recipient { get; private set; }
         public NotificationType Type { get; private set; }
         public DateTime CreatedAt { get; private set; }
+        public NotificationStatus Status { get; private set; }
         public DateTime? SendAt { get; private set; }
         public string? FailureReason { get; private set; }
 
@@ -18,6 +20,27 @@ namespace Fcg.Notification.Domain.Entities
             Recipient = recipient;
             Type = type;
             CreatedAt = DateTime.UtcNow;
+            Status = NotificationStatus.Pending;   
+
+            ValidateEntity();
+        }
+
+        public void MarkAsSent()
+        {
+            if (Status == NotificationStatus.Sent)
+                throw new DomainException("Notificação já foi marcada com enviada.");
+
+            SendAt = DateTime.UtcNow;
+            Status = NotificationStatus.Sent;
+        }
+
+        public void MarkAsFailed(string reason)
+        {
+            AssertionConcern.AssertArgumentEmpty(reason, "Motivo da falha é obrigatório.");
+            AssertionConcern.AssertArgumentNotNull(reason, "Motivo da falha é obrigatório.");
+
+            FailureReason = reason;
+            Status = NotificationStatus.Failed;
         }
 
         public (string Subject, string Body) GenerateWelcomeContent(string userName)
