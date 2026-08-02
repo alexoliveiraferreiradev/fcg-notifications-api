@@ -1,3 +1,4 @@
+using Fcg.Notification.Domain.Entities;
 using Fcg.Notification.Domain.Enum;
 using Fcg.Notification.Domain.ValueObject;
 using FluentAssertions;
@@ -13,7 +14,7 @@ namespace Fcg.Notification.Domain.Tests.Entities
             var emailAddress = EmailAddress.Create("test@fiap.com");
 
             // Act
-            var notification = new Domain.Entities.Notification(emailAddress, NotificationType.Welcome);
+            var notification = new NotificationMessage(emailAddress, NotificationType.Welcome);
 
             // Assert
             notification.Id.Should().NotBeEmpty();
@@ -21,7 +22,6 @@ namespace Fcg.Notification.Domain.Tests.Entities
             notification.Type.Should().Be(NotificationType.Welcome);            
             notification.CreatedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(1));
             notification.SendAt.Should().BeNull();
-            notification.FailureReason.Should().BeNull();
         }
 
         

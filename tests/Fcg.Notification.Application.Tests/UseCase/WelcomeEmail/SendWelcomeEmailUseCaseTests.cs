@@ -1,15 +1,12 @@
+using Fcg.Core.Abstractions.Interfaces;
 using Fcg.Notification.Application.Common.Interfaces;
 using Fcg.Notification.Application.Ports;
 using Fcg.Notification.Application.UseCase.WelcomeEmail;
+using Fcg.Notification.Domain.Repositories;
 using Fcg.Notification.Domain.ValueObject;
 using FluentAssertions;
-using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 using Moq;
-using System;
-using System.Threading;
-using System.Threading.Tasks;
-using Xunit;
 
 namespace Fcg.Notification.Application.Tests.UseCase.WelcomeEmail
 {
@@ -17,21 +14,21 @@ namespace Fcg.Notification.Application.Tests.UseCase.WelcomeEmail
     {
         private readonly Mock<IEmailService> _emailServiceMock;
         private readonly Mock<IIdempotencyService> _idempotencyServiceMock;
-        private readonly Mock<IDistributedCache> _cache;
+        private readonly Mock<INotificationRepository> _notificationRepositoryMock;
         private readonly SendWelcomeEmailUseCase _useCase;
-        private readonly Mock<ILogger<SendWelcomeEmailUseCase>> _loggerMock;
+        private readonly Mock<IUnitOfWork> _unitOfWorkMock;
         public SendWelcomeEmailUseCaseTests()
         {
             _emailServiceMock = new Mock<IEmailService>();
             _idempotencyServiceMock = new Mock<IIdempotencyService>();
-            _cache = new Mock<IDistributedCache>();
-            _loggerMock = new Mock<ILogger<SendWelcomeEmailUseCase>>();
+            _notificationRepositoryMock = new Mock<INotificationRepository>();
+            _unitOfWorkMock = new Mock<IUnitOfWork>();
 
             _useCase = new SendWelcomeEmailUseCase(
                 _emailServiceMock.Object,
                 _idempotencyServiceMock.Object,
-                _cache.Object,
-                _loggerMock.Object
+                _notificationRepositoryMock.Object,
+                _unitOfWorkMock.Object
 
             );
         }

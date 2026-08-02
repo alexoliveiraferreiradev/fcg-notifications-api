@@ -3,7 +3,7 @@ using Fcg.Notification.Application.Common.Interfaces;
 using Fcg.Notification.Application.UseCase.RejectPaymentEmail;
 using MassTransit;
 
-namespace Fcg.Notification.API.Consumers.RejectPaymentEmail
+namespace Fcg.Notification.Infrastructure.Consumers
 {
     public class PaymentFailedEventConsumer : IConsumer<PaymentFailedEvent>
     {

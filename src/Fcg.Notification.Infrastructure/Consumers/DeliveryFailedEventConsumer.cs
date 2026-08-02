@@ -3,7 +3,7 @@ using Fcg.Notification.Application.Common.Interfaces;
 using Fcg.Notification.Application.UseCase.DeliveryFailedEmail;
 using MassTransit;
 
-namespace Fcg.Notification.API.Consumers
+namespace Fcg.Notification.Infrastructure.Consumers
 {
     public class DeliveryFailedEventConsumer : IConsumer<DeliveryFailedEvent>
     {
