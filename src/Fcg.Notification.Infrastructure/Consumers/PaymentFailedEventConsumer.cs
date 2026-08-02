@@ -2,16 +2,17 @@
 using Fcg.Notification.Application.Common.Interfaces;
 using Fcg.Notification.Application.UseCase.RejectPaymentEmail;
 using MassTransit;
+using MediatR;
 
 namespace Fcg.Notification.Infrastructure.Consumers
 {
     public class PaymentFailedEventConsumer : IConsumer<PaymentFailedEvent>
     {
-        private readonly ISendPaymentRejectUseCase _sendPaymentRejectUseCase;
+        private readonly ISender _sender;
 
-        public PaymentFailedEventConsumer(ISendPaymentRejectUseCase sendPaymentRejectUseCase)
+        public PaymentFailedEventConsumer(ISender sender)
         {
-            _sendPaymentRejectUseCase = sendPaymentRejectUseCase;
+            _sender = sender;
         }
 
         public async Task Consume(ConsumeContext<PaymentFailedEvent> context)
@@ -24,7 +25,7 @@ namespace Fcg.Notification.Infrastructure.Consumers
                 UserId: mensagem.UserId, 
                 Reason: mensagem.Reason);
 
-            await _sendPaymentRejectUseCase.ExecuteAsync(command, context.CancellationToken);
+            await _sender.Send(command, context.CancellationToken);
         }
     }
 }

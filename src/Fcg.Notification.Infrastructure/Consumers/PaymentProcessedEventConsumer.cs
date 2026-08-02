@@ -2,16 +2,17 @@ using Fcg.Core.SharedContracts.MessageContracts;
 using Fcg.Notification.Application.Common.Interfaces;
 using Fcg.Notification.Application.UseCase.ApprovedPaymentEmail;
 using MassTransit;
+using MediatR;
 
 namespace Fcg.Notification.Infrastructure.Consumers
 {
     public class PaymentProcessedEventConsumer : IConsumer<PaymentProcessedEvent>
     {
-        private readonly ISendPaymentApprovedEmailUseCase _sendPaymentApprovedEmailUseCase;
+        private readonly ISender _sender;
 
-        public PaymentProcessedEventConsumer(ISendPaymentApprovedEmailUseCase sendPaymentApprovedEmailUseCase)
+        public PaymentProcessedEventConsumer(ISender sender)
         {
-            _sendPaymentApprovedEmailUseCase = sendPaymentApprovedEmailUseCase;
+            _sender = sender;
         }
 
         public async Task Consume(ConsumeContext<PaymentProcessedEvent> context)
@@ -24,7 +25,7 @@ namespace Fcg.Notification.Infrastructure.Consumers
                 OrderId: mensagem.OrderId,
                 CreatedAt: mensagem.CreatedAt);
 
-            await _sendPaymentApprovedEmailUseCase.ExecuteAsync(command,context.CancellationToken);
+            await _sender.Send(command, context.CancellationToken);
         }
     }
 }

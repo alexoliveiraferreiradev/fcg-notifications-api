@@ -2,16 +2,17 @@
 using Fcg.Notification.Application.Common.Interfaces;
 using Fcg.Notification.Application.UseCase.DeliveryFailedEmail;
 using MassTransit;
+using MediatR;
 
 namespace Fcg.Notification.Infrastructure.Consumers
 {
     public class DeliveryFailedEventConsumer : IConsumer<DeliveryFailedEvent>
     {
-        private readonly ISendDeliveryFailedEmailUseCase _sendDeliveryFailedEmailUseCase;
+        private readonly ISender _sender;
 
-        public DeliveryFailedEventConsumer(ISendDeliveryFailedEmailUseCase sendDeliveryFailedEmailUseCase)
+        public DeliveryFailedEventConsumer(ISender sender)
         {
-            _sendDeliveryFailedEmailUseCase = sendDeliveryFailedEmailUseCase;
+            _sender = sender;
         }
 
         public async Task Consume(ConsumeContext<DeliveryFailedEvent> context)
@@ -24,7 +25,7 @@ namespace Fcg.Notification.Infrastructure.Consumers
                 UserId: mensagem.UserId,
                 Reason: mensagem.Reason);
 
-            await _sendDeliveryFailedEmailUseCase.ExecuteAsync(command, context.CancellationToken);
+            await _sender.Send(command, context.CancellationToken);
         }
     }
 }
