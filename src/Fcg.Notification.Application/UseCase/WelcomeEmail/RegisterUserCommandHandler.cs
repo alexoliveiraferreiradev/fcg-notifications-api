@@ -1,6 +1,6 @@
 ﻿using Fcg.Core.Abstractions.Interfaces;
 using Fcg.Notification.Application.Common.Interfaces;
-using Fcg.Notification.Application.ReadModels;
+using Fcg.Notification.Domain.Entities;
 using MediatR;
 
 namespace Fcg.Notification.Application.UseCase.WelcomeEmail

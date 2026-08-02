@@ -1,4 +1,4 @@
-﻿using Fcg.Notification.Application.ReadModels;
+﻿using Fcg.Notification.Domain.Entities;
 
 namespace Fcg.Notification.Application.Common.Interfaces
 {
