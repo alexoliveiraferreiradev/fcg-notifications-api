@@ -1,8 +1,6 @@
-﻿using Fcg.Notification.Application.Common.Interfaces;
-using Fcg.Notification.Application.UseCase.ApprovedPaymentEmail;
-using Fcg.Notification.Application.UseCase.DeliveryFailedEmail;
-using Fcg.Notification.Application.UseCase.RejectPaymentEmail;
+﻿using Fcg.Notification.Application.Behaviors;
 using Fcg.Notification.Application.UseCase.WelcomeEmail;
+using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Fcg.Notification.Application.Extensions
@@ -11,10 +9,12 @@ namespace Fcg.Notification.Application.Extensions
     {
         public static IServiceCollection AddAplicationServices(this IServiceCollection services)
         {
-            services.AddScoped<ISendPaymentApprovedEmailUseCase, SendPaymentApprovedEmailUseCase>();
-            services.AddScoped<ISendWelcomeEmailUseCase, SendWelcomeEmailUseCase>();
-            services.AddScoped<ISendPaymentRejectUseCase, SendPaymentRejectUseCase>();
-            services.AddScoped<ISendDeliveryFailedEmailUseCase, SendDeliveryFailedEmailUseCase>();
+            services.AddMediatR(cfg =>
+            {
+                cfg.RegisterServicesFromAssemblies(typeof(RegisterUserCommand).Assembly);
+            });
+           
+            services.AddScoped(typeof(IPipelineBehavior<,>), typeof(IdempotencyBehavior<,>));
             return services;
         }
     }
