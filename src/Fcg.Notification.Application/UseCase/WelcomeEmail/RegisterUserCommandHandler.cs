@@ -3,7 +3,7 @@ using Fcg.Notification.Application.Common.Interfaces;
 using Fcg.Notification.Application.ReadModels;
 using MediatR;
 
-namespace Fcg.Notification.Application.Features.Commands
+namespace Fcg.Notification.Application.UseCase.WelcomeEmail
 {
     public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand>
     {
@@ -18,10 +18,9 @@ namespace Fcg.Notification.Application.Features.Commands
 
         public async Task Handle(RegisterUserCommand request, CancellationToken cancellationToken)
         {
-            var userSnapshot = new UserSnapShot(request.UserId, request.UserName,
-                request.Email, request.occurredAt);
+            var userSnapshot = new UserSnapshot(request.UserName,
+                request.Email);
             _userSnapshotRepository.Add(userSnapshot);
-            await _unitOfWork.CommitAsync();
         }
     }
 }

@@ -21,7 +21,6 @@ namespace Fcg.Notification.Infrastructure.Extensions
             services.AddScoped<IUserSnapshotRepository,UserSnapshotRepository>();   
             services.AddScoped<INotificationRepository, NotificationRepository>();           
             services.AddScoped<IEmailService, EmailService>();
-            services.AddScoped<IUserProfileIntegrationService, UserProfileIntegrationService>();
             services.AddScoped<IIdempotencyService, RedisIdempotencyService>();
             return services;
         }
