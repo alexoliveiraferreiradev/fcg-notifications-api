@@ -39,7 +39,7 @@ namespace Fcg.Notification.Application.UseCase.ApprovedPaymentEmail
                 throw new IntegrationEventProcessingException($"Usuário não encontrado {command.UsuarioId}.");
             }
 
-            var emailRecipient = EmailAddress.Create(userProfile.Email);
+            var emailRecipient = new EmailAddress(userProfile.Email);
 
             var notification = new NotificationMessage(emailRecipient, NotificationType.OrderConfirmation);
 

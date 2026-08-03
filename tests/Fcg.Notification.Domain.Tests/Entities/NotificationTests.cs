@@ -9,7 +9,7 @@ namespace Fcg.Notification.Domain.Tests.Entities
 {
     public class NotificationTests
     {
-        public EmailAddress GetEmail() => EmailAddress.Create("test@fiap.com");
+        public EmailAddress GetEmail() => new EmailAddress("test@fiap.com");
         [Fact]
         public void Construtor_ShouldInitializeWithPendingStatus_And_NoSendDate()
         {
@@ -29,7 +29,7 @@ namespace Fcg.Notification.Domain.Tests.Entities
         public void Construtor_ShouldThrowDomainException_WhenEmailIsInvalid()
         {
             // Arrange
-            Action act = () => new NotificationMessage(EmailAddress.Create("invalid-email"), NotificationType.Welcome);
+            Action act = () => new NotificationMessage(new EmailAddress("invalid-email"), NotificationType.Welcome);
             // Act & Assert
             act.Should().Throw<DomainException>().WithMessage(DomainMessages.EmailInvalid);
         }

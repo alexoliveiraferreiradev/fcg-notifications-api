@@ -1,7 +1,5 @@
 using Fcg.Core.Abstractions.Interfaces;
 using Fcg.Notification.Application.Common.Interfaces;
-using Fcg.Notification.Application.Ports;
-using Fcg.Notification.Application.ReadModels;
 using Fcg.Notification.Application.UseCase.ApprovedPaymentEmail;
 using Fcg.Notification.Domain.Entities;
 using Fcg.Notification.Domain.Enum;
@@ -21,7 +19,7 @@ namespace Fcg.Notification.Application.Tests.UseCase.ApprovedPaymentEmail
         private readonly Mock<ILogger<SendPaymentApprovedEmailCommandHandler>> _logger;
         private readonly Mock<INotificationRepository> _notificationRepositoryMock;
         private readonly Mock<IUnitOfWork> _unitOfWorkMock;
-        private EmailAddress ObtemEmailValido() =>  EmailAddress.Create("alex@email.com");
+        private EmailAddress ObtemEmailValido() => new EmailAddress("alex@email.com");
         public SendPaymentApprovedEmailHandlerTests()
         {
             _emailServiceMock = new Mock<IEmailService>();

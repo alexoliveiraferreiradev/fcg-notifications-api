@@ -26,7 +26,7 @@ namespace Fcg.Notification.Application.UseCase.DeliveryFailedEmail
             var userProfile = await _userSnapshotRepository.GetByUserIdAsync(command.UserId, cancellationToken);
             if (userProfile == null) throw new DomainException(DomainMessages.UserNotFound);
 
-            var emailRecipient = EmailAddress.Create(userProfile.Email);
+            var emailRecipient = new EmailAddress(userProfile.Email);
 
             var notification = new NotificationMessage(emailRecipient, NotificationType.OrderConfirmation);
 

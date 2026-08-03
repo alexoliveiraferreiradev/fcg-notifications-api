@@ -15,7 +15,7 @@ namespace Fcg.Notification.Domain.Tests.ValueObject
             var emailValido = "usuario@teste.com";
 
             // Act
-            var emailAddress = EmailAddress.Create(emailValido);
+            var emailAddress = new EmailAddress(emailValido);
 
             // Assert
             emailAddress.Address.Should().Be(emailValido);
@@ -27,7 +27,7 @@ namespace Fcg.Notification.Domain.Tests.ValueObject
         public void Create_DeveLancarDomainException_QuandoEmailForVazioOuNulo(string emailInvalido)
         {
             // Arrange & Act
-            Action act = () => EmailAddress.Create(emailInvalido);
+            Action act = () => new EmailAddress(emailInvalido);
 
             // Assert
             act.Should().Throw<DomainException>();
@@ -41,7 +41,7 @@ namespace Fcg.Notification.Domain.Tests.ValueObject
         public void Create_DeveLancarDomainException_QuandoEmailEstiverEmFormatoInvalido(string emailInvalido)
         {
             // Arrange & Act
-            Action act = () => EmailAddress.Create(emailInvalido);
+            Action act = () => new EmailAddress(emailInvalido);
 
             // Assert
             act.Should().Throw<DomainException>();

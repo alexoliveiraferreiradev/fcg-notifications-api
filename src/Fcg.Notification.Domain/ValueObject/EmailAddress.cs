@@ -1,23 +1,25 @@
 ﻿using Fcg.Core.Abstractions.Common;
-using Fcg.Core.Abstractions.Common.Exceptions;
 using Fcg.Core.Abstractions.Resources;
 
 namespace Fcg.Notification.Domain.ValueObject
 {
-    public record EmailAddress
+    public class EmailAddress : ValueObject<EmailAddress>
     {
         public string Address { get; }
 
-        private EmailAddress(string value) => Address = value;
-
-        public static EmailAddress Create(string value)
+        public EmailAddress(string address)
         {
-            if (string.IsNullOrEmpty(value))
-                throw new DomainException(DomainMessages.EmailRequired);
-
-            AssertionConcern.AssertArgumentEmailFormat(value, DomainMessages.EmailInvalid);
-            return new EmailAddress(value.ToLowerInvariant());
+            AssertionConcern.AssertArgumentEmailFormat(address, DomainMessages.EmailInvalid);
+            Address = address;
         }
-                
+        protected override bool EqualsCore(EmailAddress other)
+        {
+            return Address == other.Address;
+        }
+
+        protected override int GetHashCodeCore()
+        {
+           return Address.GetHashCode();    
+        }
     }
 }

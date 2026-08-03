@@ -24,7 +24,7 @@ namespace Fcg.Notification.Application.UseCase.WelcomeEmail
 
         public async Task<Unit> Handle(SendWelcomeEmailCommand command, CancellationToken cancellationToken)
         {
-            var emailRecipient = EmailAddress.Create(command.Email);
+            var emailRecipient = new EmailAddress(command.Email);
 
             var notification = new NotificationMessage(emailRecipient, NotificationType.Welcome);
 

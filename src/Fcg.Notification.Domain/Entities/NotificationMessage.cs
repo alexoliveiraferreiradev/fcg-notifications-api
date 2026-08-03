@@ -14,6 +14,10 @@ namespace Fcg.Notification.Domain.Entities
         public NotificationStatus Status { get; private set; }
         public DateTime? SentAt { get; private set; }
 
+        protected NotificationMessage()
+        {
+            
+        }
         public NotificationMessage(EmailAddress recipient, NotificationType type)
         {
             Recipient = recipient;
