@@ -1,6 +1,5 @@
 ﻿using Fcg.Core.SharedContracts.MessageContracts;
-using Fcg.Notification.Application.Common.Interfaces;
-using Fcg.Notification.Application.UseCase.RejectPaymentEmail;
+using Fcg.Notification.Application.UseCase.PaymentRejectEmail;
 using MassTransit;
 using MediatR;
 
