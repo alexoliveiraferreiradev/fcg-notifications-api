@@ -1,5 +1,5 @@
 ﻿using Fcg.Notification.Application.Common.Interfaces;
-using Fcg.Notification.Application.ReadModels;
+using Fcg.Notification.Domain.Entities;
 using Fcg.Notification.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,7 +22,7 @@ namespace Fcg.Notification.Infrastructure.Repository
         public async Task<UserSnapshot?> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken)
         {
             return await _context.UserSnapshots
-                 .FirstOrDefaultAsync(u => u.UserId == userId, cancellationToken);
+                 .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
         }
 
         public void Update(UserSnapshot userSnapshot)

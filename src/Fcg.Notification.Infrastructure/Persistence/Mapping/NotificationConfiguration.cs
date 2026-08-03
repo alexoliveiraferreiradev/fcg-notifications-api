@@ -1,11 +1,6 @@
 ﻿using Fcg.Notification.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Fcg.Notification.Infrastructure.Persistence.Mapping
 {
@@ -19,9 +14,9 @@ namespace Fcg.Notification.Infrastructure.Persistence.Mapping
 
             builder.OwnsOne(n => n.Recipient, nv =>
             {
-                nv.Property(n => n.Address)
-                .HasMaxLength(150)
-                .IsRequired();
+                nv.Property(e => e.Address)
+                    .HasMaxLength(250)
+                    .IsRequired();
             });
 
             builder.Property(n => n.Type)

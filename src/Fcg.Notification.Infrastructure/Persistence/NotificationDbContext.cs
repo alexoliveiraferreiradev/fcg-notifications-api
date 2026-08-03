@@ -1,5 +1,4 @@
-﻿using Fcg.Notification.Application.ReadModels;
-using Fcg.Notification.Domain.Entities;
+﻿using Fcg.Notification.Domain.Entities;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
 
