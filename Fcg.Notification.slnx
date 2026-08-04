@@ -1,4 +1,10 @@
 <Solution>
+  <Folder Name="/k8s/">
+    <File Path="k8s/configmap.yaml" />
+    <File Path="k8s/deployment.yaml" />
+    <File Path="k8s/secret.yaml" />
+    <File Path="k8s/service.yaml" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/Fcg.Notification.API/Fcg.Notification.API.csproj" Id="a5b27e12-6623-4e22-a0a3-b5225c8db41b" />
     <Project Path="src/Fcg.Notification.Application/Fcg.Notification.Application.csproj" Id="6ca090ff-8ac9-4973-992e-88a068f4c4f7" />
