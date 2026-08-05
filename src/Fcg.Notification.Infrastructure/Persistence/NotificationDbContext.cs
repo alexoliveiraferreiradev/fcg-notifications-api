@@ -1,5 +1,4 @@
-﻿using Fcg.Notification.Application.ReadModels;
-using Fcg.Notification.Domain.Entities;
+﻿using Fcg.Notification.Domain.Entities;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,7 +8,7 @@ namespace Fcg.Notification.Infrastructure.Persistence
     {
         public NotificationDbContext(DbContextOptions<NotificationDbContext> options) : base(options) { }
         public DbSet<NotificationMessage> Notifications { get; set; }
-        public DbSet<UserSnapShot> UserSnapshots { get;set; }   
+        public DbSet<UserSnapshot> UserSnapshots { get;set; }   
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

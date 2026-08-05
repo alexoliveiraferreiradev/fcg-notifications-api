@@ -1,11 +1,11 @@
-﻿using Fcg.Notification.Application.ReadModels;
+﻿using Fcg.Notification.Domain.Entities;
 
 namespace Fcg.Notification.Application.Common.Interfaces
 {
     public interface IUserSnapshotRepository
     {
-        Task<UserSnapShot?> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken); 
-        void Add(UserSnapShot userSnapshot);
-        void Update(UserSnapShot userSnapshot);
+        Task<UserSnapshot?> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken); 
+        void Add(UserSnapshot userSnapshot);
+        void Update(UserSnapshot userSnapshot);
     }
 }

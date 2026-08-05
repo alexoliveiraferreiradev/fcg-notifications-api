@@ -6,14 +6,18 @@ using Fcg.Notification.Domain.ValueObject;
 
 namespace Fcg.Notification.Domain.Entities
 {
-    public class NotificationMessage : AggregateRoot
+    public class NotificationMessage : EntityBase
     {        
         public EmailAddress Recipient { get; private set; }
         public NotificationType Type { get; private set; }
         public DateTime CreatedAt { get; private set; }
         public NotificationStatus Status { get; private set; }
-        public DateTime? SendAt { get; private set; }
+        public DateTime? SentAt { get; private set; }
 
+        protected NotificationMessage()
+        {
+            
+        }
         public NotificationMessage(EmailAddress recipient, NotificationType type)
         {
             Recipient = recipient;
@@ -29,7 +33,7 @@ namespace Fcg.Notification.Domain.Entities
             if (Status == NotificationStatus.Sent)
                 throw new DomainException("Notificação já foi marcada com enviada.");
 
-            SendAt = DateTime.UtcNow;
+            SentAt = DateTime.UtcNow;
             Status = NotificationStatus.Sent;
         }
 
